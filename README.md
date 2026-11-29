@@ -27,6 +27,7 @@ A Single Page Application (SPA) for discovering music tracks, albums, and artist
 
 The codebase follows a **feature-first** modular organization with strict separation between UI components, state management, and data access:
 
+```text
 src/
 ├── app/                  # Application shell, QueryClient setup, and lazy-loaded routing
 ├── features/
@@ -36,6 +37,7 @@ src/
 │   └── theme/            # Persisted light/dark color theme store
 └── shared/               # Reusable HTTP client, UI components (Header, Pagination, AsyncStateView, BackButton), helpers, and global SCSS
 
+```
 
 ### Data Flow & Repository Pattern
 
