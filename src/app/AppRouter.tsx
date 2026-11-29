@@ -10,6 +10,11 @@ const TrackDetailsPage = lazy(() =>
     default: m.TrackDetailsPage,
   }))
 );
+const AlbumDetailsPage = lazy(() =>
+  import('../features/tracks/pages/AlbumDetailsPage').then((m) => ({
+    default: m.AlbumDetailsPage,
+  }))
+);
 const FavoritesPage = lazy(() =>
   import('../features/favorites/pages/FavoritesPage').then((m) => ({
     default: m.FavoritesPage,
@@ -49,6 +54,7 @@ export function AppRouter() {
           <Routes>
             <Route path="/" element={<CatalogPage />} />
             <Route path="/tracks/:trackId" element={<TrackDetailsPage />} />
+            <Route path="/albums/:albumId" element={<AlbumDetailsPage />} />
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/playlists" element={<PlaylistsPage />} />
             <Route path="/playlists/:playlistId" element={<PlaylistDetailsPage />} />
