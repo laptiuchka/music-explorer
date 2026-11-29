@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
+import { BackButton } from '../../../shared/ui/BackButton';
 import {
   useCreatePlaylistMutation,
   useDeletePlaylistMutation,
@@ -38,6 +39,10 @@ export function PlaylistsPage() {
   return (
     <section className="playlists-page">
       <div className="container">
+        <div style={{ marginBottom: '1.25rem' }}>
+          <BackButton label="← Back to catalog" />
+        </div>
+
         <h1 className="playlists-page__heading">Custom Playlists</h1>
 
         <div className="playlists-page__layout">

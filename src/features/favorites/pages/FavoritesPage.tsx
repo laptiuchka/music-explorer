@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { BackButton } from '../../../shared/ui/BackButton';
 import { TrackCard } from '../../tracks/ui/TrackCard';
 import { useFavoritesStore } from '../model/useFavoritesStore';
 import './FavoritesPage.scss';
@@ -37,6 +38,10 @@ export function FavoritesPage() {
   return (
     <section className="favorites-page">
       <div className="container">
+        <div style={{ marginBottom: '1.25rem' }}>
+          <BackButton label="← Back to catalog" />
+        </div>
+
         <div className="favorites-page__header">
           <h1 className="favorites-page__title">Favorites ({totalItems})</h1>
 
