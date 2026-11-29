@@ -17,17 +17,31 @@
     padding-bottom: 0.5rem;
   }
 
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    transition: opacity 0.16s ease;
+
+    &:hover {
+      opacity: 0.85;
+    }
+  }
+
+  &__logo-img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
   &__logo {
     font-family: 'League Gothic', sans-serif;
     font-size: 2.35rem;
     color: var(--brand-color);
     letter-spacing: 0.01em;
     line-height: 1;
-    transition: opacity 0.16s ease;
-
-    &:hover {
-      opacity: 0.85;
-    }
   }
 
   &__nav {

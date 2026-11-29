@@ -16,8 +16,13 @@ export function Header() {
   return (
     <header className="header">
       <div className="container header__inner">
-        <Link to="/" className="header__logo">
-          MusicExplorer
+        <Link to="/" className="header__brand">
+          <img
+            src="/logo.avif"
+            alt="MusicExplorer logo"
+            className="header__logo-img"
+          />
+          <span className="header__logo">MusicExplorer</span>
         </Link>
 
         <nav className="header__nav" aria-label="Main navigation">
