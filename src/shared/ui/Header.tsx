@@ -5,7 +5,10 @@ import { useThemeStore } from '../../features/theme/model/useThemeStore';
 import './Header.scss';
 
 export function Header() {
-  const favoritesCount = useFavoritesStore((state) => state.favorites.length);
+  const tracksCount = useFavoritesStore((state) => state.favorites.length);
+  const albumsCount = useFavoritesStore((state) => state.favoriteAlbums.length);
+  const favoritesCount = tracksCount + albumsCount;
+
   const playlistsCount = usePlaylistsStore((state) => state.playlists.length);
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
