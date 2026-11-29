@@ -21,6 +21,17 @@ export interface ArtistInfo {
   artistViewUrl: string;
 }
 
+export interface AlbumInfo {
+  id: number;
+  title: string;
+  artistId: number;
+  artistName: string;
+  genre: string;
+  artworkUrl: string;
+  releaseDate: string;
+  trackCount: number;
+}
+
 export type SortOption = 'default' | 'title-asc' | 'title-desc' | 'duration-asc' | 'duration-desc';
 
 export interface TracksQueryParams {

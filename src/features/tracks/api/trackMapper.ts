@@ -1,4 +1,4 @@
-import type { ArtistInfo, Track } from '../model/types';
+import type { AlbumInfo, ArtistInfo, Track } from '../model/types';
 
 export interface ITunesRawItem {
   wrapperType?: string;
@@ -18,6 +18,7 @@ export interface ITunesRawItem {
   releaseDate?: string;
   trackPrice?: number;
   currency?: string;
+  trackCount?: number;
 }
 
 export interface ITunesSearchResponse {
@@ -64,5 +65,22 @@ export function mapITunesItemToArtist(raw: ITunesRawItem): ArtistInfo | null {
     name: raw.artistName,
     primaryGenre: raw.primaryGenreName ?? 'Music',
     artistViewUrl: raw.artistLinkUrl ?? '',
+  };
+}
+
+export function mapITunesItemToAlbum(raw: ITunesRawItem): AlbumInfo | null {
+  if (!raw.collectionId || !raw.collectionName || !raw.artistName) {
+    return null;
+  }
+
+  return {
+    id: raw.collectionId,
+    title: raw.collectionName,
+    artistId: raw.artistId ?? 0,
+    artistName: raw.artistName,
+    genre: raw.primaryGenreName ?? 'Music',
+    artworkUrl: upgradeArtworkResolution(raw.artworkUrl100),
+    releaseDate: raw.releaseDate ?? '',
+    trackCount: raw.trackCount ?? 0,
   };
 }
