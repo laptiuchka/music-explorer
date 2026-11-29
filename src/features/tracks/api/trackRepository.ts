@@ -15,6 +15,12 @@ export interface ArtistRelatedPayload {
   topTracks: Track[];
 }
 
+export interface ArtistFullPayload {
+  artist: ArtistInfo | null;
+  albums: AlbumInfo[];
+  topTracks: Track[];
+}
+
 export interface AlbumDetailsPayload {
   album: AlbumInfo | null;
   tracks: Track[];
@@ -29,6 +35,7 @@ export interface ITrackRepository {
     excludeTrackId?: number,
     signal?: AbortSignal
   ): Promise<ArtistRelatedPayload>;
+  getArtistFullProfile(artistId: number, signal?: AbortSignal): Promise<ArtistFullPayload>;
   getAlbumWithTracks(albumId: number, signal?: AbortSignal): Promise<AlbumDetailsPayload>;
 }
 
@@ -81,6 +88,33 @@ class ITunesTrackRepository implements ITrackRepository {
       .slice(0, 6);
 
     return { artist, topTracks };
+  }
+
+  async getArtistFullProfile(artistId: number, signal?: AbortSignal): Promise<ArtistFullPayload> {
+    const [songsData, albumsData] = await Promise.all([
+      httpGet<ITunesSearchResponse>(`${BASE_URL}/lookup?id=${artistId}&entity=song&limit=12`, signal),
+      httpGet<ITunesSearchResponse>(
+        `${BASE_URL}/lookup?id=${artistId}&entity=album&limit=12`,
+        signal
+      ),
+    ]);
+
+    const artistRaw =
+      songsData.results.find((item) => item.wrapperType === 'artist') ??
+      albumsData.results.find((item) => item.wrapperType === 'artist');
+    const artist = artistRaw ? mapITunesItemToArtist(artistRaw) : null;
+
+    const topTracks = songsData.results
+      .filter((item) => item.wrapperType === 'track')
+      .map(mapITunesItemToTrack)
+      .filter((track): track is Track => track !== null);
+
+    const albums = albumsData.results
+      .filter((item) => item.wrapperType === 'collection')
+      .map(mapITunesItemToAlbum)
+      .filter((album): album is AlbumInfo => album !== null);
+
+    return { artist, albums, topTracks };
   }
 
   async getAlbumWithTracks(albumId: number, signal?: AbortSignal): Promise<AlbumDetailsPayload> {
