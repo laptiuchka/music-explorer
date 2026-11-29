@@ -1,75 +1,89 @@
-# React + TypeScript + Vite
+```markdown
+# MusicExplorer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A Single Page Application (SPA) for discovering music tracks, albums, and artists, managing personal favorites, and curating custom playlists.
 
-Currently, two official plugins are available:
+## Domain Area
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Variant №10 — Music Explorer**:
+- Browse and search music tracks and albums via the public **iTunes Search & Lookup API**.
+- Filter catalog results by genre, sort by title or duration, and navigate through paginated results synchronized with URL query parameters.
+- Inspect detailed track metadata, 30-second audio previews (with automatic playback exclusivity across cards), full album tracklists, and artist discographies.
+- Save favorite tracks and full albums, and create, edit, or delete custom playlists with client-side persistence.
 
-## React Compiler
+## Live Demo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Deployed Version:** https://music-explorer-eta.vercel.app
 
-## Expanding the ESLint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **React 19** + **TypeScript** + **Vite**
+- **React Router** (`BrowserRouter`, dynamic routes, URL search params, history-aware navigation, `React.lazy` + `Suspense` code splitting)
+- **TanStack Query** (server-state caching, dependent queries, query prefetching, and optimistic mutations)
+- **Zustand** (`persist` middleware with `localStorage` for client-owned state)
+- **React Hook Form** + **Zod** (schema-based form validation)
+- **SCSS + BEM** (custom design tokens with persisted Light and Dark themes)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Architecture (`feature-first`)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+The codebase follows a **feature-first** modular organization with strict separation between UI components, state management, and data access:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+src/
+├── app/                  # Application shell, QueryClient setup, and lazy-loaded routing
+├── features/
+│   ├── tracks/           # Catalog, track details, album details, artist profiles, Repository & Queries
+│   ├── favorites/        # Persisted favorites store (tracks & albums) and FavoritesPage
+│   ├── playlists/        # Persisted playlists CRUD store, Zod schemas, optimistic mutations, and pages
+│   └── theme/            # Persisted light/dark color theme store
+└── shared/               # Reusable HTTP client, UI components (Header, Pagination, AsyncStateView, BackButton), helpers, and global SCSS
 
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### Data Flow & Repository Pattern
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+* `httpGet` (`src/shared/api/httpClient.ts`) encapsulates `fetch` requests and HTTP error handling.
+* `ITunesTrackRepository` (`src/features/tracks/api/trackRepository.ts`) isolates external API endpoints and maps raw iTunes DTOs (`trackMapper.ts`) into clean domain models (`Track`, `AlbumInfo`, `ArtistInfo`) before reaching the UI layer.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Server State vs. Client State
+
+* **Server State (TanStack Query):**
+* External catalog searches (`useTracksQuery`, `useAlbumsSearchQuery`), track lookups (`useTrackDetailsQuery`), album tracklists (`useAlbumDetailsQuery`), and artist profiles (`useArtistFullProfileQuery`, `useArtistRelatedQuery`) are managed by TanStack Query with automatic caching, loading/error/empty states, retry handling, and hover prefetching (`usePrefetchTrackDetails`).
+
+
+* **Client / UI State (Zustand + `localStorage`):**
+* User-owned collections (`useFavoritesStore`, `usePlaylistsStore`) and UI theme preferences (`useThemeStore`) live in Zustand stores persisted to `localStorage`.
+* Playlist CRUD actions wrap store updates in TanStack Query mutations (`usePlaylistMutations.ts`) to provide async `pending` feedback and optimistic cache updates.
+
+
+
+## Getting Started
+
+1. Clone the repository:
+```bash
+git clone [https://github.com/laptiuchka/music-explorer.git](https://github.com/laptiuchka/music-explorer.git)
+cd music-explorer
+
+```
+
+
+2. Install dependencies:
+```bash
+npm install
+
+```
+
+
+3. Start the development server:
+```bash
+npm run dev
+
+```
+
+
+4. Build for production or run linter checks:
+```bash
+npm run build
+npm run lint
 
 ```
