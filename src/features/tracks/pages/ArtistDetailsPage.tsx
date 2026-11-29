@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { AsyncStateView } from '../../../shared/ui/AsyncStateView';
+import { BackButton } from '../../../shared/ui/BackButton';
 import { useArtistFullProfileQuery } from '../api/trackQueries';
 import { TrackCard } from '../ui/TrackCard';
 import './ArtistDetailsPage.scss';
@@ -23,9 +24,7 @@ export function ArtistDetailsPage() {
     <section className="artist-details">
       <div className="container">
         <div className="artist-details__back">
-          <Link to="/" className="btn btn--ghost btn--sm">
-            ← Back to Catalog
-          </Link>
+          <BackButton label="← Back" />
         </div>
 
         <AsyncStateView

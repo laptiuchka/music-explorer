@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useParams } from 'react-router-dom';
 import { formatDuration } from '../../../shared/lib/formatDuration';
 import { AsyncStateView } from '../../../shared/ui/AsyncStateView';
+import { BackButton } from '../../../shared/ui/BackButton';
 import { useFavoritesStore } from '../../favorites/model/useFavoritesStore';
 import { useAddTrackToPlaylistMutation } from '../../playlists/api/usePlaylistMutations';
 import {
@@ -84,9 +85,7 @@ export function TrackDetailsPage() {
     <section className="track-details">
       <div className="container">
         <div className="track-details__back">
-          <Link to="/" className="btn btn--ghost btn--sm">
-            ← Back to Catalog
-          </Link>
+          <BackButton label="← Back" />
         </div>
 
         <AsyncStateView

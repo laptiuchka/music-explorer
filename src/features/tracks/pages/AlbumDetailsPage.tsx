@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { formatDuration } from '../../../shared/lib/formatDuration';
 import { AsyncStateView } from '../../../shared/ui/AsyncStateView';
+import { BackButton } from '../../../shared/ui/BackButton';
 import { useFavoritesStore } from '../../favorites/model/useFavoritesStore';
 import { useAlbumDetailsQuery } from '../api/trackQueries';
 import './AlbumDetailsPage.scss';
@@ -28,9 +29,7 @@ export function AlbumDetailsPage() {
     <section className="album-details">
       <div className="container">
         <div className="album-details__back">
-          <Link to="/" className="btn btn--ghost btn--sm">
-            ← Back to Catalog
-          </Link>
+          <BackButton label="← Back" />
         </div>
 
         <AsyncStateView
