@@ -7,6 +7,7 @@ export const trackQueryKeys = {
   detail: (trackId: number) => ['tracks', 'detail', trackId] as const,
   artistRelated: (artistId: number, excludeTrackId?: number) =>
     ['tracks', 'artist-related', artistId, excludeTrackId ?? 0] as const,
+  albumDetail: (albumId: number) => ['albums', 'detail', albumId] as const,
 };
 
 export function useTracksQuery(searchTerm: string) {
@@ -32,6 +33,15 @@ export function useArtistRelatedQuery(artistId: number | undefined, excludeTrack
     queryFn: ({ signal }) =>
       trackRepository.getArtistWithTopTracks(artistId!, excludeTrackId, signal),
     enabled: Boolean(artistId && artistId > 0),
+    staleTime: 1000 * 60 * 10,
+  });
+}
+
+export function useAlbumDetailsQuery(albumId: number) {
+  return useQuery({
+    queryKey: trackQueryKeys.albumDetail(albumId),
+    queryFn: ({ signal }) => trackRepository.getAlbumWithTracks(albumId, signal),
+    enabled: Number.isFinite(albumId) && albumId > 0,
     staleTime: 1000 * 60 * 10,
   });
 }
