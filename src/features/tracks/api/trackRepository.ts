@@ -22,6 +22,7 @@ export interface AlbumDetailsPayload {
 
 export interface ITrackRepository {
   searchTracks(searchTerm: string, limit?: number, signal?: AbortSignal): Promise<Track[]>;
+  searchAlbums(searchTerm: string, limit?: number, signal?: AbortSignal): Promise<AlbumInfo[]>;
   getTrackById(trackId: number, signal?: AbortSignal): Promise<Track | null>;
   getArtistWithTopTracks(
     artistId: number,
@@ -40,6 +41,18 @@ class ITunesTrackRepository implements ITrackRepository {
     return data.results
       .map(mapITunesItemToTrack)
       .filter((track): track is Track => track !== null);
+  }
+
+  async searchAlbums(searchTerm: string, limit = 6, signal?: AbortSignal): Promise<AlbumInfo[]> {
+    const normalizedTerm = searchTerm.trim();
+    if (!normalizedTerm) return [];
+
+    const url = `${BASE_URL}/search?term=${encodeURIComponent(normalizedTerm)}&media=music&entity=album&limit=${limit}`;
+    const data = await httpGet<ITunesSearchResponse>(url, signal);
+
+    return data.results
+      .map(mapITunesItemToAlbum)
+      .filter((album): album is AlbumInfo => album !== null);
   }
 
   async getTrackById(trackId: number, signal?: AbortSignal): Promise<Track | null> {

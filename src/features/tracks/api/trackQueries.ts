@@ -4,6 +4,7 @@ import { trackRepository } from './trackRepository';
 export const trackQueryKeys = {
   all: ['tracks'] as const,
   search: (term: string) => ['tracks', 'search', term.trim().toLowerCase()] as const,
+  albumsSearch: (term: string) => ['albums', 'search', term.trim().toLowerCase()] as const,
   detail: (trackId: number) => ['tracks', 'detail', trackId] as const,
   artistRelated: (artistId: number, excludeTrackId?: number) =>
     ['tracks', 'artist-related', artistId, excludeTrackId ?? 0] as const,
@@ -14,6 +15,15 @@ export function useTracksQuery(searchTerm: string) {
   return useQuery({
     queryKey: trackQueryKeys.search(searchTerm),
     queryFn: ({ signal }) => trackRepository.searchTracks(searchTerm, 60, signal),
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+export function useAlbumsSearchQuery(searchTerm: string) {
+  return useQuery({
+    queryKey: trackQueryKeys.albumsSearch(searchTerm),
+    queryFn: ({ signal }) => trackRepository.searchAlbums(searchTerm, 6, signal),
+    enabled: searchTerm.trim().length > 0,
     staleTime: 1000 * 60 * 5,
   });
 }
