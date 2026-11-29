@@ -1,8 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AsyncStateView } from '../../../shared/ui/AsyncStateView';
 import { Pagination } from '../../../shared/ui/Pagination';
-import { useTracksQuery } from '../api/trackQueries';
+import { useAlbumsSearchQuery, useTracksQuery } from '../api/trackQueries';
 import type { SortOption } from '../model/types';
 import { TrackCard } from '../ui/TrackCard';
 import './CatalogPage.scss';
@@ -21,6 +21,7 @@ export function CatalogPage() {
   const [searchInput, setSearchInput] = useState(queryTerm);
 
   const { data: tracks = [], isLoading, isError, error, refetch } = useTracksQuery(queryTerm);
+  const { data: albums = [] } = useAlbumsSearchQuery(queryTerm);
 
   const genres = useMemo(() => {
     const unique = new Set(tracks.map((track) => track.genre).filter(Boolean));
@@ -151,6 +152,35 @@ export function CatalogPage() {
             Reset
           </button>
         </div>
+
+        {queryTerm && albums.length > 0 && (
+          <div className="catalog-page__albums">
+            <h2 className="catalog-page__section-title">Matching Albums</h2>
+            <div className="catalog-page__albums-grid">
+              {albums.map((album) => (
+                <Link
+                  key={album.id}
+                  to={`/albums/${album.id}`}
+                  className="catalog-page__album-card"
+                >
+                  <img
+                    src={album.artworkUrl}
+                    alt={album.title}
+                    className="catalog-page__album-cover"
+                    loading="lazy"
+                  />
+                  <div className="catalog-page__album-info">
+                    <div className="catalog-page__album-title">{album.title}</div>
+                    <div className="catalog-page__album-artist">{album.artistName}</div>
+                    <div className="catalog-page__album-meta">
+                      {album.genre} • {album.trackCount} tracks
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         <AsyncStateView
           isLoading={isLoading}
