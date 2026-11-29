@@ -76,6 +76,10 @@ export function TrackDetailsPage() {
       })
     : 'Unknown';
 
+  const artistNameForLinks = artistRelated?.artist?.name ?? track?.artistName ?? '';
+  const spotifySearchUrl = `https://open.spotify.com/search/${encodeURIComponent(artistNameForLinks)}`;
+  const ytMusicSearchUrl = `https://music.youtube.com/search?q=${encodeURIComponent(artistNameForLinks)}`;
+
   return (
     <section className="track-details">
       <div className="container">
@@ -191,17 +195,35 @@ export function TrackDetailsPage() {
 
               <div className="track-details__related">
                 <div className="track-details__related-header">
-                  <h2>More by {artistRelated?.artist?.name ?? track.artistName}</h2>
-                  {artistRelated?.artist?.artistViewUrl && (
+                  <h2>More by {artistNameForLinks}</h2>
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <a
-                      href={artistRelated.artist.artistViewUrl}
+                      href={spotifySearchUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="btn btn--ghost btn--sm"
                     >
-                      Open Artist on Apple Music ↗
+                      Spotify ↗
                     </a>
-                  )}
+                    <a
+                      href={ytMusicSearchUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn--ghost btn--sm"
+                    >
+                      YouTube Music ↗
+                    </a>
+                    {artistRelated?.artist?.artistViewUrl && (
+                      <a
+                        href={artistRelated.artist.artistViewUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn--ghost btn--sm"
+                      >
+                        Apple Music ↗
+                      </a>
+                    )}
+                  </div>
                 </div>
 
                 <AsyncStateView

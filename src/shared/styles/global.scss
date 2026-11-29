@@ -56,6 +56,15 @@ img {
   max-width: 100%;
 }
 
+audio {
+  border-radius: 999px;
+}
+
+[data-theme='dark'] audio {
+  filter: invert(0.9) hue-rotate(235deg) saturate(1.15);
+  opacity: 0.92;
+}
+
 .container {
   width: 100%;
   max-width: 1200px;
