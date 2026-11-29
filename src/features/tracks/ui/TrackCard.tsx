@@ -66,7 +66,17 @@ export function TrackCard({ track }: TrackCardProps) {
         </p>
 
         <div className="track-card__meta">
-          <span>{track.albumName}</span>
+          {track.albumId > 0 ? (
+            <Link
+              to={`/albums/${track.albumId}`}
+              className="track-card__album-link"
+              title={`Open album: ${track.albumName}`}
+            >
+              {track.albumName}
+            </Link>
+          ) : (
+            <span>{track.albumName}</span>
+          )}
           <span>{formatDuration(track.durationMs)}</span>
         </div>
 

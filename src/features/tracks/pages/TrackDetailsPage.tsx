@@ -115,7 +115,17 @@ export function TrackDetailsPage() {
                   <div className="track-details__specs">
                     <div>
                       <span className="track-details__spec-label">Album</span>
-                      <span className="track-details__spec-value">{track.albumName}</span>
+                      {track.albumId > 0 ? (
+                        <Link
+                          to={`/albums/${track.albumId}`}
+                          className="track-details__spec-value"
+                          style={{ color: 'var(--accent-primary)', textDecoration: 'underline' }}
+                        >
+                          {track.albumName}
+                        </Link>
+                      ) : (
+                        <span className="track-details__spec-value">{track.albumName}</span>
+                      )}
                     </div>
                     <div>
                       <span className="track-details__spec-label">Duration</span>
