@@ -12,6 +12,10 @@ export function AlbumDetailsPage() {
   const { data, isLoading, isError, error, refetch } = useAlbumDetailsQuery(numericAlbumId);
   const favorites = useFavoritesStore((state) => state.favorites);
   const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
+  const isAlbumFavorite = useFavoritesStore((state) =>
+    state.favoriteAlbums.some((item) => item.id === numericAlbumId)
+  );
+  const toggleFavoriteAlbum = useFavoritesStore((state) => state.toggleFavoriteAlbum);
 
   const album = data?.album ?? null;
   const tracks = data?.tracks ?? [];
@@ -54,6 +58,15 @@ export function AlbumDetailsPage() {
                   <div className="album-details__meta">
                     {releaseYear && <span>Released: {releaseYear}</span>}
                     <span>{tracks.length} tracks</span>
+                  </div>
+                  <div style={{ marginTop: '0.5rem' }}>
+                    <button
+                      type="button"
+                      className={`btn ${isAlbumFavorite ? 'btn--primary' : 'btn--secondary'}`}
+                      onClick={() => toggleFavoriteAlbum(album)}
+                    >
+                      {isAlbumFavorite ? 'Remove Album from Favorites' : 'Add Album to Favorites'}
+                    </button>
                   </div>
                 </div>
               </div>
