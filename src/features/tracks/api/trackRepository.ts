@@ -1,0 +1,67 @@
+import { httpGet } from '../../../shared/api/httpClient';
+import type { ArtistInfo, Track } from '../model/types';
+import {
+  mapITunesItemToArtist,
+  mapITunesItemToTrack,
+  type ITunesSearchResponse,
+} from './trackMapper';
+
+const BASE_URL = 'https://itunes.apple.com';
+const DEFAULT_SEARCH_TERM = 'synthpop';
+
+export interface ArtistRelatedPayload {
+  artist: ArtistInfo | null;
+  topTracks: Track[];
+}
+
+export interface ITrackRepository {
+  searchTracks(searchTerm: string, limit?: number, signal?: AbortSignal): Promise<Track[]>;
+  getTrackById(trackId: number, signal?: AbortSignal): Promise<Track | null>;
+  getArtistWithTopTracks(
+    artistId: number,
+    excludeTrackId?: number,
+    signal?: AbortSignal
+  ): Promise<ArtistRelatedPayload>;
+}
+
+class ITunesTrackRepository implements ITrackRepository {
+  async searchTracks(searchTerm: string, limit = 60, signal?: AbortSignal): Promise<Track[]> {
+    const normalizedTerm = searchTerm.trim() || DEFAULT_SEARCH_TERM;
+    const url = `${BASE_URL}/search?term=${encodeURIComponent(normalizedTerm)}&media=music&entity=song&limit=${limit}`;
+    const data = await httpGet<ITunesSearchResponse>(url, signal);
+
+    return data.results
+      .map(mapITunesItemToTrack)
+      .filter((track): track is Track => track !== null);
+  }
+
+  async getTrackById(trackId: number, signal?: AbortSignal): Promise<Track | null> {
+    const url = `${BASE_URL}/lookup?id=${trackId}&entity=song`;
+    const data = await httpGet<ITunesSearchResponse>(url, signal);
+
+    const trackItem = data.results.find((item) => item.trackId === trackId);
+    return trackItem ? mapITunesItemToTrack(trackItem) : null;
+  }
+
+  async getArtistWithTopTracks(
+    artistId: number,
+    excludeTrackId?: number,
+    signal?: AbortSignal
+  ): Promise<ArtistRelatedPayload> {
+    const url = `${BASE_URL}/lookup?id=${artistId}&entity=song&limit=10`;
+    const data = await httpGet<ITunesSearchResponse>(url, signal);
+
+    const artistRaw = data.results.find((item) => item.wrapperType === 'artist');
+    const artist = artistRaw ? mapITunesItemToArtist(artistRaw) : null;
+
+    const topTracks = data.results
+      .filter((item) => item.wrapperType === 'track')
+      .map(mapITunesItemToTrack)
+      .filter((track): track is Track => track !== null && track.id !== excludeTrackId)
+      .slice(0, 6);
+
+    return { artist, topTracks };
+  }
+}
+
+export const trackRepository: ITrackRepository = new ITunesTrackRepository();
