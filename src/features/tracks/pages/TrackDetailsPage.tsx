@@ -110,7 +110,18 @@ export function TrackDetailsPage() {
                 <div className="track-details__info">
                   <span className="track-details__badge">{track.genre}</span>
                   <h1 className="track-details__title">{track.title}</h1>
-                  <p className="track-details__artist">{track.artistName}</p>
+
+                  {track.artistId > 0 ? (
+                    <Link
+                      to={`/artists/${track.artistId}`}
+                      className="track-details__artist"
+                      style={{ color: 'var(--accent-primary)', textDecoration: 'underline' }}
+                    >
+                      {track.artistName}
+                    </Link>
+                  ) : (
+                    <p className="track-details__artist">{track.artistName}</p>
+                  )}
 
                   <div className="track-details__specs">
                     <div>

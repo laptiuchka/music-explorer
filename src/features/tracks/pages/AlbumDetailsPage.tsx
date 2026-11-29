@@ -54,7 +54,17 @@ export function AlbumDetailsPage() {
                 <div className="album-details__info">
                   <span className="album-details__badge">{album.genre}</span>
                   <h1 className="album-details__title">{album.title}</h1>
-                  <p className="album-details__artist">{album.artistName}</p>
+                  {album.artistId > 0 ? (
+                    <Link
+                      to={`/artists/${album.artistId}`}
+                      className="album-details__artist"
+                      style={{ color: 'var(--accent-primary)', textDecoration: 'underline' }}
+                    >
+                      {album.artistName}
+                    </Link>
+                  ) : (
+                    <p className="album-details__artist">{album.artistName}</p>
+                  )}
                   <div className="album-details__meta">
                     {releaseYear && <span>Released: {releaseYear}</span>}
                     <span>{tracks.length} tracks</span>

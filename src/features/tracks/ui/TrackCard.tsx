@@ -61,9 +61,20 @@ export function TrackCard({ track }: TrackCardProps) {
         <Link to={`/tracks/${track.id}`} className="track-card__title" title={track.title}>
           {track.title}
         </Link>
-        <p className="track-card__artist" title={track.artistName}>
-          {track.artistName}
-        </p>
+
+        {track.artistId > 0 ? (
+          <Link
+            to={`/artists/${track.artistId}`}
+            className="track-card__artist"
+            title={`Open artist: ${track.artistName}`}
+          >
+            {track.artistName}
+          </Link>
+        ) : (
+          <p className="track-card__artist" title={track.artistName}>
+            {track.artistName}
+          </p>
+        )}
 
         <div className="track-card__meta">
           {track.albumId > 0 ? (
